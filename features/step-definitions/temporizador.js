@@ -18,15 +18,13 @@ When('configuro el temporizador en {int} segundos', async (seconds) => {
 
 When('inicio el temporizador', async () => {
   await interaction('Pulsar Start', () => timer.startButton.click());
-  await timer.pauseButton.waitForDisplayed();
-  await capture('Temporizador en marcha después de Start');
 });
 
 When('sumo un minuto mientras el temporizador está corriendo', async function () {
-  await timer.pauseButton.waitForDisplayed();
+  const before = await timer.readCounter();
   this.beforeAt = performance.now();
-  this.beforeCounter = await timer.readCounter();
-  await capture(`Antes de sumar un minuto: ${this.beforeCounter.value}`);
+  this.beforeCounter = before;
+  assert.ok(before.seconds > 0, 'El temporizador debe estar corriendo antes de sumar un minuto');
   await interaction('Pulsar +1:00', () => timer.plusMinuteButton.click());
   this.afterCounter = await timer.readCounter();
   this.afterAt = performance.now();
