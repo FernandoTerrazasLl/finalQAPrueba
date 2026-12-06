@@ -37,11 +37,10 @@ Then('la alarma aparece encendida en la lista con su etiqueta y días configurad
   assert.match(await clock.getText(), new RegExp(alarm.displayedTime(this.alarmTime)));
   const label = alarm.label(this.alarmLabel);
   assert.equal(await label.isDisplayed(), true, 'La etiqueta no aparece en la lista');
-  const control = await alarm.switchFor(this.alarmTime);
-  assert.equal(await control.getAttribute('checked'), 'true', 'La alarma debe estar encendida');
-  for (const name of this.alarmDays) {
-    assert.equal(await alarm.isDaySelected(alarm.day(name)), true, `Día sin activar: ${name}`);
-  }
+  assert.equal(await alarm.switchFor(this.alarmTime).getAttribute('checked'), 'true', 'La alarma debe estar encendida');
+  const summary = await alarm.repeatSummary.getAttribute('content-desc');
+  assert.deepEqual(summary.split(',').map(day => day.trim()).sort(), [...this.alarmDays].sort(),
+    'La repetición debe incluir exactamente los dos días solicitados');
   await capture('Alarma encendida con la etiqueta y la repetición verificadas');
 });
 

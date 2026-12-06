@@ -97,9 +97,12 @@ class AlarmPage {
       (await day.getAttribute('selected')) === 'true';
   }
 
-  async switchFor(time) {
-    const clock = this.timeView(time);
-    return clock.$('./ancestor::*[.//*[@class="android.widget.Switch"]][1]//*[@class="android.widget.Switch"]');
+  switchFor(time) {
+    return ui(`resourceId("com.google.android.deskclock:id/onoff").descriptionMatches(${literal(`^0?${this.displayedTime(time)}(?:[ ]*[AP]M)? alarm$`)})`);
+  }
+
+  get repeatSummary() {
+    return id('repeat_summary');
   }
 
   async delete(time) {
