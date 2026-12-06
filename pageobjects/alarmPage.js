@@ -6,7 +6,7 @@ class AlarmPage {
   get hourSelector() { return id('material_hour_tv'); }
   get minuteSelector() { return id('material_minute_tv'); }
   get pickerOk() { return id('material_timepicker_ok_button'); }
-  get labelField() { return $('//android.widget.EditText'); }
+  get labelField() { return id('label_input_field'); }
   get labelOk() { return $('android=new UiSelector().resourceId("android:id/button1")'); }
 
   displayedTime(time) {
@@ -77,7 +77,10 @@ class AlarmPage {
   }
 
   async confirmLabel(value) {
+    if (await browser.isKeyboardShown()) await browser.hideKeyboard();
+    await this.labelOk.waitForDisplayed();
     await this.labelOk.click();
+    await this.labelField.waitForDisplayed({ reverse: true });
     await this.label(value).waitForDisplayed();
   }
 
@@ -96,7 +99,7 @@ class AlarmPage {
 
   async switchFor(time) {
     const clock = this.timeView(time);
-    return clock.$('xpath=./ancestor::*[.//*[@class="android.widget.Switch"]][1]//*[@class="android.widget.Switch"]');
+    return clock.$('./ancestor::*[.//*[@class="android.widget.Switch"]][1]//*[@class="android.widget.Switch"]');
   }
 
   async delete(time) {

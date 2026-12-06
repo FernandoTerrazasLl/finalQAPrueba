@@ -67,6 +67,7 @@ exports.config = {
     await browser.terminateApp(appId).catch(() => {});
     await browser.execute('mobile: clearApp', { appId });
     await browser.activateApp(appId);
+    await browser.setOrientation('PORTRAIT');
   },
   async afterScenario(world, result) {
     if (!result.passed) {

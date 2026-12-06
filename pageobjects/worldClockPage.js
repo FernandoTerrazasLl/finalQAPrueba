@@ -20,7 +20,7 @@ class WorldClockPage {
   async remove(name) {
     const city = this.city(name);
     await city.waitForDisplayed();
-    const card = await city.$('xpath=./ancestor::*[@resource-id="com.google.android.deskclock:id/selectable_area"][1]');
+    const card = await $(`//*[@resource-id="com.google.android.deskclock:id/selectable_area"][.//*[@text=${literal(name)}]]`);
     await card.waitForDisplayed();
     await browser.execute('mobile: swipeGesture', {
       elementId: card.elementId, direction: 'left', percent: 0.9
