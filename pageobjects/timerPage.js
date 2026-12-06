@@ -1,11 +1,11 @@
-const { id, ui, openTab } = require('./clockPage');
+const { id, openTab } = require('./clockPage');
 
 class TimerPage {
   get startButton() { return $('~Start'); }
   get pauseButton() { return $('~Pause'); }
   get deleteButton() { return $('~Delete'); }
   get plusMinuteButton() {
-    return $('//*[@text="+1:00" or @text="+1 min" or @content-desc="Add one minute" or @content-desc="Add 1 minute"]');
+    return $('//*[@resource-id="com.google.android.deskclock:id/primary_button" and (@text="+1:00" or @content-desc="Add 1 minute")]');
   }
 
   async open() {
@@ -25,9 +25,12 @@ class TimerPage {
   }
 
   async readCounter() {
-    const counter = ui('textMatches("^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$")');
+    const counter = id('timer_text');
     await counter.waitForDisplayed({ timeout: 4000 });
-    const value = await counter.getText();
+    const value = (await counter.getText()).trim();
+    if (!/^\d{1,2}(:\d{2}){0,2}$/.test(value)) {
+      throw new Error(`Contador inesperado: ${value}`);
+    }
     const seconds = value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
     return { value, seconds };
   }

@@ -34,7 +34,7 @@ When('activo la repetición los días {string} y {string}', async function (firs
 
 Then('la alarma aparece encendida en la lista con su etiqueta y días configurados', async function () {
   const clock = alarm.timeView(this.alarmTime);
-  assert.match(await clock.getText(), new RegExp(this.alarmTime.split(' ')[0].replace(/^0/, '')));
+  assert.match(await clock.getText(), new RegExp(alarm.displayedTime(this.alarmTime)));
   const label = alarm.label(this.alarmLabel);
   assert.equal(await label.isDisplayed(), true, 'La etiqueta no aparece en la lista');
   const control = await alarm.switchFor(this.alarmTime);

@@ -20,11 +20,10 @@ class WorldClockPage {
   async remove(name) {
     const city = this.city(name);
     await city.waitForDisplayed();
-    const { y } = await city.getLocation();
-    const { width } = await browser.getWindowSize();
+    const card = await city.$('xpath=./ancestor::*[@resource-id="com.google.android.deskclock:id/selectable_area"][1]');
+    await card.waitForDisplayed();
     await browser.execute('mobile: swipeGesture', {
-      left: Math.round(width * 0.1), top: y,
-      width: Math.round(width * 0.8), height: 80, direction: 'left', percent: 0.9
+      elementId: card.elementId, direction: 'left', percent: 0.9
     });
   }
 }

@@ -9,14 +9,19 @@ class AlarmPage {
   get labelField() { return $('//android.widget.EditText'); }
   get labelOk() { return $('android=new UiSelector().resourceId("android:id/button1")'); }
 
+  displayedTime(time) {
+    const [hours, minutes, period] = time.split(/[: ]/);
+    const hour = this.uses24Hours ? (Number(hours) % 12) + (period === 'PM' ? 12 : 0) : Number(hours);
+    return `${hour}:${minutes}`;
+  }
+
   timeView(time) {
-    const [clockTime] = time.split(' ');
-    return ui(`resourceId("com.google.android.deskclock:id/digital_clock").textContains(${literal(clockTime.replace(/^0/, ''))})`);
+    const clockTime = this.displayedTime(time);
+    return ui(`resourceId("com.google.android.deskclock:id/digital_clock").textMatches(${literal(`^0?${clockTime}(?:[ ]*[AP]M)?$`)})`);
   }
 
   expandedControl(time) {
-    const [clockTime] = time.split(' ');
-    return ui(`resourceId("com.google.android.deskclock:id/arrow").descriptionContains(${literal(clockTime.replace(/^0/, ''))})`);
+    return ui(`resourceId("com.google.android.deskclock:id/arrow").descriptionContains(${literal(this.displayedTime(time))})`);
   }
 
   label(value) {
@@ -35,19 +40,21 @@ class AlarmPage {
   async selectTime(time) {
     const match = /^(0?[1-9]|1[0-2]):([0-5]\d) (AM|PM)$/.exec(time);
     if (!match) throw new Error(`Hora no válida: ${time}`);
-    const [, hour, minute, period] = match;
+    const [, , minute, period] = match;
     await this.addButton.click();
     await this.hourSelector.waitForDisplayed();
+    const periodButton = ui(`text(${literal(period)})`);
+    this.uses24Hours = !(await periodButton.isExisting());
+    const hour = this.displayedTime(time).split(':')[0];
     await this.hourSelector.click();
-    const hourButton = this.clockFace.$(`android=new UiSelector().text(${literal(String(Number(hour)))})`);
+    const hourButton = this.clockFace.$(`android=new UiSelector().textMatches(${literal(`^0?${hour}$`)})`);
     await hourButton.waitForDisplayed();
     await hourButton.click();
     await this.minuteSelector.click();
     const minuteButton = this.clockFace.$(`android=new UiSelector().text(${literal(minute)})`);
     await minuteButton.waitForDisplayed();
     await minuteButton.click();
-    const meridiem = ui(`text(${literal(period)})`);
-    await meridiem.click();
+    if (!this.uses24Hours) await periodButton.click();
   }
 
   async saveTime() {
