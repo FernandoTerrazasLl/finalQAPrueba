@@ -28,10 +28,21 @@ class TimerPage {
     const counter = id('timer_text');
     await counter.waitForDisplayed({ timeout: 4000 });
     const value = (await counter.getText()).trim();
-    if (!/^\d{1,2}(:\d{2}){0,2}$/.test(value)) {
-      throw new Error(`Contador inesperado: ${value}`);
+    const parts = value.split(':');
+    const displaysNumbers = parts.every((part, index) => {
+      const validLength = index === 0 ? part.length >= 1 && part.length <= 2 : part.length === 2;
+      const onlyDigits = [...part].every(character => character >= '0' && character <= '9');
+      return validLength && onlyDigits;
+    });
+    if (parts.length > 3 || !displaysNumbers) {
+      throw new Error(`Contador inesperado: "${value}". Se esperaban segundos o una hora separada por dos puntos.`);
     }
-    const seconds = value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+
+    // Clock muestra SS, M:SS o H:MM:SS según el tiempo restante.
+    let seconds = 0;
+    for (const part of parts) {
+      seconds = seconds * 60 + Number(part);
+    }
     return { value, seconds };
   }
 

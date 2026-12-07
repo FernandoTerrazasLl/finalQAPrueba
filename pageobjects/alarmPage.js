@@ -1,5 +1,7 @@
 const { id, ui, literal, openTab } = require('./clockPage');
 
+const clockPackage = 'com.google.android.deskclock:id/';
+
 class AlarmPage {
   get addButton() { return $('~Add alarm'); }
   get clockFace() { return id('material_clock_face'); }
@@ -7,29 +9,52 @@ class AlarmPage {
   get minuteSelector() { return id('material_minute_tv'); }
   get pickerOk() { return id('material_timepicker_ok_button'); }
   get labelField() { return id('label_input_field'); }
-  get labelOk() { return $('android=new UiSelector().resourceId("android:id/button1")'); }
+  get labelOk() { return $('id=android:id/button1'); }
+
+  parseTime(time) {
+    const [clock, period, extra] = time.trim().split(' ');
+    const [hourText, minute, extraPart] = clock.split(':');
+    const hour = Number(hourText);
+    const minuteNumber = Number(minute);
+    const validHour = hour >= 1 && hour <= 12 && Number.isInteger(hour) &&
+      [String(hour), String(hour).padStart(2, '0')].includes(hourText);
+    const validMinute = minuteNumber >= 0 && minuteNumber <= 59 && Number.isInteger(minuteNumber) &&
+      String(minuteNumber).padStart(2, '0') === minute;
+    const validPeriod = ['AM', 'PM'].includes(period);
+    if (!validHour || !validMinute || !validPeriod || extra !== undefined || extraPart !== undefined) {
+      throw new Error(`Hora no válida: ${time}. Usa el formato 07:30 AM.`);
+    }
+    return { hour, minute, period };
+  }
 
   displayedTime(time) {
-    const [hours, minutes, period] = time.split(/[: ]/);
-    const hour = this.uses24Hours ? (Number(hours) % 12) + (period === 'PM' ? 12 : 0) : Number(hours);
-    return `${hour}:${minutes}`;
+    const { hour, minute, period } = this.parseTime(time);
+    const displayedHour = this.uses24Hours ? (hour % 12) + (period === 'PM' ? 12 : 0) : hour;
+    return `${displayedHour}:${minute}`;
   }
 
-  timeView(time) {
-    const clockTime = this.displayedTime(time);
-    return ui(`resourceId("com.google.android.deskclock:id/digital_clock").textMatches(${literal(`^0?${clockTime}(?:[ ]*[AP]M)?$`)})`);
+  card(time) {
+    const displayed = this.displayedTime(time);
+    const padded = displayed.padStart(5, '0');
+    const times = new Set([displayed, padded]);
+    if (!this.uses24Hours) {
+      const { period } = this.parseTime(time);
+      for (const value of [displayed, padded]) {
+        times.add(`${value} ${period}`);
+        times.add(value + period);
+      }
+    }
+    const timeMatches = [...times].map(value => `@text="${value}"`).join(' or ');
+    const clock = `.//*[@resource-id="${clockPackage}digital_clock" and (${timeMatches})]`;
+    return $(`//*[@resource-id="${clockPackage}alarm_card_layout"][${clock}]`);
   }
 
-  expandedControl(time) {
-    return ui(`resourceId("com.google.android.deskclock:id/arrow").descriptionContains(${literal(this.displayedTime(time))})`);
+  label(time) {
+    return this.card(time).$('id=' + clockPackage + 'edit_label');
   }
 
-  label(value) {
-    return ui(`text(${literal(value)})`);
-  }
-
-  day(name) {
-    return ui(`description(${literal(name)})`);
+  day(time, name) {
+    return this.card(time).$(`~${name}`);
   }
 
   async open() {
@@ -38,22 +63,22 @@ class AlarmPage {
   }
 
   async selectTime(time) {
-    const match = /^(0?[1-9]|1[0-2]):([0-5]\d) (AM|PM)$/.exec(time);
-    if (!match) throw new Error(`Hora no válida: ${time}`);
-    const [, , minute, period] = match;
+    const { minute, period } = this.parseTime(time);
     await this.addButton.click();
     await this.hourSelector.waitForDisplayed();
     const periodButton = ui(`text(${literal(period)})`);
     this.uses24Hours = !(await periodButton.isExisting());
-    const hour = this.displayedTime(time).split(':')[0];
+
+    const [hour] = this.displayedTime(time).split(':');
+    const chosenHour = this.clockFace.$(`~${hour} hours`);
     await this.hourSelector.click();
-    const hourButton = this.clockFace.$(`android=new UiSelector().textMatches(${literal(`^0?${hour}$`)})`);
-    await hourButton.waitForDisplayed();
-    await hourButton.click();
+    await chosenHour.waitForDisplayed();
+    await chosenHour.click();
+
     await this.minuteSelector.click();
-    const minuteButton = this.clockFace.$(`android=new UiSelector().text(${literal(minute)})`);
-    await minuteButton.waitForDisplayed();
-    await minuteButton.click();
+    const chosenMinute = this.clockFace.$(`~${minute} minutes`);
+    await chosenMinute.waitForDisplayed();
+    await chosenMinute.click();
     if (!this.uses24Hours) await periodButton.click();
   }
 
@@ -63,51 +88,45 @@ class AlarmPage {
   }
 
   async expand(time) {
-    const arrow = this.expandedControl(time);
+    const arrow = this.card(time).$('id=' + clockPackage + 'arrow');
     await arrow.waitForDisplayed();
     if ((await arrow.getAttribute('content-desc')).startsWith('Expand')) await arrow.click();
   }
 
   async openLabel(time) {
     await this.expand(time);
-    const labelControl = $('//*[@resource-id="com.google.android.deskclock:id/edit_label" or @resource-id="com.google.android.deskclock:id/label" or @text="Label" or @content-desc="Label"]');
-    await labelControl.waitForDisplayed();
-    await labelControl.click();
+    await this.label(time).click();
     await this.labelField.waitForDisplayed();
   }
 
-  async confirmLabel(value) {
+  async confirmLabel(time) {
     if (await browser.isKeyboardShown()) await browser.hideKeyboard();
-    await this.labelOk.waitForDisplayed();
     await this.labelOk.click();
     await this.labelField.waitForDisplayed({ reverse: true });
-    await this.label(value).waitForDisplayed();
+    await this.label(time).waitForDisplayed();
   }
 
-  async selectDays(first, second) {
+  async selectDays(time, first, second) {
     for (const name of [first, second]) {
-      const day = this.day(name);
+      const day = this.day(time, name);
       await day.waitForDisplayed();
-      if (!(await this.isDaySelected(day))) await day.click();
+      const checked = (await day.getAttribute('checked')) === 'true';
+      const selected = (await day.getAttribute('selected')) === 'true';
+      if (!checked && !selected) await day.click();
     }
   }
 
-  async isDaySelected(day) {
-    return (await day.getAttribute('checked')) === 'true' ||
-      (await day.getAttribute('selected')) === 'true';
-  }
-
   switchFor(time) {
-    return ui(`resourceId("com.google.android.deskclock:id/onoff").descriptionMatches(${literal(`^0?${this.displayedTime(time)}(?:[ ]*[AP]M)? alarm$`)})`);
+    return this.card(time).$('id=' + clockPackage + 'onoff');
   }
 
-  get repeatSummary() {
-    return id('repeat_summary');
+  repeatSummary(time) {
+    return this.card(time).$('id=' + clockPackage + 'repeat_summary');
   }
 
   async delete(time) {
     await this.expand(time);
-    await id('delete').click();
+    await this.card(time).$('id=' + clockPackage + 'delete').click();
   }
 }
 
