@@ -48,7 +48,7 @@ pipeline {
     }
     post {
         always {
-            junit testResults: 'reports/junit/*.xml', allowEmptyResults: true
+            junit testResults: 'reports/junit/*-junit-reporter.log', allowEmptyResults: true
             archiveArtifacts artifacts: 'reports/**,allure-results/**', allowEmptyArchive: true
             script {
                 if (fileExists('allure-results')) {
