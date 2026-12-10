@@ -14,7 +14,7 @@ Given('que abro la pantalla de acceso', async () => {
 
 When('ingreso con el alias {string} y la contraseña {string}', async (alias, clave) => {
   await acceso.completarCredenciales(alias, clave);
-  await captura(`Antes · botón Ingresar con el alias ${alias} escrito`);
+  await captura(`Antes · botón Ingresar con ${alias} en el campo Alias o correo`);
   await acceso.ingresar.click();
   await catalogo.esperarPantalla('Catálogo');
   await captura('Después · catálogo abierto tras iniciar sesión');

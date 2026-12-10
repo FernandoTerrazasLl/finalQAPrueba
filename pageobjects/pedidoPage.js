@@ -40,7 +40,7 @@ class PedidoPage extends TiendaPage {
     await this.abrirCalendario.click();
     const dia = this.porId('fecha_' + fecha.clave);
     if (!(await dia.isExisting())) {
-      await this.porAccesibilidad('Ir al mes siguiente').click();
+      await this.porAccesibilidad('Mes siguiente').click();
     }
     await dia.waitForDisplayed();
     const descripcion = await dia.getAttribute('content-desc');
