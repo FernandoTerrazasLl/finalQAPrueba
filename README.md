@@ -10,7 +10,7 @@ Tres escenarios con JavaScript, WebdriverIO, Appium UiAutomator2, Cucumber, Page
 
 ## Cambiar un dato durante la revisión
 
-Edita la fila de `Examples` en el feature del inciso y vuelve a ejecutarlo. Los días, la cantidad, el código de producto, los datos de acceso y los de entrega se leen del feature. El alias de registro añade un sufijo único para que el mismo ejemplo se pueda repetir.
+Edita el valor directamente en el paso del archivo `.feature` y vuelve a ejecutar el inciso. Por ejemplo, en `inciso2.feature`, cambia `5` en `And elijo una fecha de entrega a 5 días`. Los datos de texto van entre comillas y los números se escriben sin comillas. El alias de registro añade un sufijo único para que puedas repetir el escenario.
 
 La fecha se calcula desde hoy en Bolivia. Si la fecha calculada cae en domingo, el escenario usa el lunes siguiente. El selector de la app informa el rango y las fechas habilitadas. En la corrida del 10 de diciembre de 2026 las fechas esperadas son 15/12/2026 y 14/12/2026.
 
