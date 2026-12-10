@@ -20,7 +20,7 @@ npm run clean:allure && npx wdio run wdio.conf.js --cucumberOpts.tagExpression="
 npx allure serve allure-results
 ```
 
-Usa `@inciso2` o `@inciso3` para otro inciso. Para los tres, ejecuta `npm run clean:allure && npx wdio run wdio.conf.js`. Los PNG representan el estado visible del paso y la traza adjunta identifica la acción transitoria y su intervalo en la misma sesión. Consulta los logs visuales y el video de BrowserStack para revisar el momento de un toque o gesto.
+Usa `@inciso2` o `@inciso3` para otro inciso. Para los tres, ejecuta `npm run clean:allure && npx wdio run wdio.conf.js`. Allure muestra dos PNG por paso, uno antes y otro después de la acción, navegación o comprobación. Para revisar el instante de un toque o gesto transitorio, consulta el video de esa misma sesión en BrowserStack.
 
 ## Validación local antes de BrowserStack
 
@@ -44,3 +44,12 @@ Para el temporizador, lee `timer_text`. Clock puede mostrar `20`, `1:05` o `1:00
 ## Jenkins
 
 Crea un job Pipeline con **Pipeline script from SCM**, Git, rama `*/main` y ruta `Jenkinsfile`. Asocia la credencial `browserstack-account` y lanza **Build with Parameters**, con el ID del APK y `todos` o el inciso que corresponda. El pipeline obtiene el commit remoto y publica JUnit, Allure y los artefactos de esa corrida. Revisa las etapas y sus logs en **Open Blue Ocean**.
+
+# Validacion browser stack
+`
+source ../.env.browserstack.local
+export BROWSERSTACK_APP_ID='bs://c2c8343aa8adeb884b18c252a6f9a600b8986d37'
+
+
+npm run clean:allure && npx wdio run wdio.conf.js --cucumberOpts.tagExpression="@inciso1"
+`

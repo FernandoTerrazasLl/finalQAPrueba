@@ -22,8 +22,8 @@ exports.config = {
     'appium:language': 'en',
     'appium:locale': 'US',
     'bstack:options': {
-      deviceName: 'Google Pixel 8',
-      osVersion: '14.0',
+      deviceName: 'Google Pixel 9',
+      osVersion: '17.0',
       projectName: 'QA II - finalQAPrueba',
       buildName: `Clock finalQA #${process.env.BUILD_NUMBER || 'local'}`,
       sessionName: 'Incisos de Google Clock',

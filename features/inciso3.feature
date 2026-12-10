@@ -3,7 +3,7 @@ Feature: Temporizador
   @inciso3
   Scenario: Sumar un minuto a un temporizador activo, pausarlo y eliminarlo
     Given estoy en la pestaña Temporizador
-    When configuro el temporizador en 20 segundos
+    When configuro el temporizador en 12 segundos
     And inicio el temporizador
     And sumo un minuto mientras el temporizador está corriendo
     And pauso el temporizador

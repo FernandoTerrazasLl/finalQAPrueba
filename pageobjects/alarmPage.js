@@ -125,7 +125,6 @@ class AlarmPage {
   }
 
   async delete(time) {
-    await this.expand(time);
     await this.card(time).$('id=' + clockPackage + 'delete').click();
   }
 }
