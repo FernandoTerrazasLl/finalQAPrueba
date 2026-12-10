@@ -8,7 +8,7 @@ Feature: Pedido con un cliente existente
     And agrego el producto al carrito con cantidad 1
     And abro el carrito de compra
     And continúo para finalizar la compra
-    And indico la dirección "Avenida Ficticia 123", la zona "Villa Aurora" y la franja "tarde"
+    And indico el destinatario "Luis Prueba", la dirección "Avenida Ficticia 123", las notas "Tocar el timbre al llegar", la zona "Villa Aurora" y la franja "tarde"
     And elijo una fecha de entrega a 5 días
     And confirmo el pedido
     Then veo el pedido confirmado con la fecha de entrega seleccionada

@@ -3,19 +3,27 @@ const TiendaPage = require('./tiendaPage');
 
 class PedidoPage extends TiendaPage {
   get continuar() { return this.porId('avanzar-compra'); }
+  get destinatario() {
+    return $('//android.widget.TextView[@text="Nombre de quien recibe"]/following-sibling::android.widget.EditText[1]');
+  }
   get direccion() { return this.porId('despacho-direccion-input'); }
+  get notas() { return this.porId('envio-indicaciones'); }
   get zona() { return this.porId('entrega-zona'); }
   get abrirCalendario() { return this.porId('envio-dia'); }
   get aviso() { return this.porId('barra-avisos'); }
   get confirmar() { return this.porAccesibilidad('Confirmar pedido'); }
 
-  async completarEntrega(direccion, zona, franja) {
+  async completarEntrega({ destinatario, direccion, notas, zona, franja }) {
+    await this.escribir(this.destinatario, destinatario);
     await this.escribir(this.direccion, direccion);
+    await this.escribir(this.notas, notas);
     await this.zona.click();
     await this.porAccesibilidad(zona).click();
     assert.ok(['mañana', 'tarde'].includes(franja), 'La franja debe ser mañana o tarde.');
     const opcion = franja === 'mañana' ? this.porAccesibilidad('Entrega por la mañana') : this.porId('franja-tarde');
     await opcion.click();
+    assert.equal(await this.destinatario.getText(), destinatario);
+    assert.equal(await this.notas.getText(), notas);
   }
 
   async calcularFecha(dias) {

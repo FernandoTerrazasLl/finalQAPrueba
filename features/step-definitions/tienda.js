@@ -89,11 +89,12 @@ When('continúo para finalizar la compra', async () => {
   await captura('Después · pantalla Finalizar compra con los datos de entrega');
 });
 
-When('indico la dirección {string}, la zona {string} y la franja {string}', async (direccion, zona, franja) => {
-  await captura('Antes · formulario de entrega por completar');
-  await pedido.completarEntrega(direccion, zona, franja);
-  await captura('Después · formulario con dirección, zona y franja de entrega');
-});
+When('indico el destinatario {string}, la dirección {string}, las notas {string}, la zona {string} y la franja {string}',
+  async (destinatario, direccion, notas, zona, franja) => {
+    await captura('Antes · formulario de entrega por completar');
+    await pedido.completarEntrega({ destinatario, direccion, notas, zona, franja });
+    await captura('Después · formulario con destinatario, dirección, notas, zona y franja de entrega');
+  });
 
 When('elijo una fecha de entrega a {int} días', async function (dias) {
   this.fecha = await pedido.calcularFecha(dias);
