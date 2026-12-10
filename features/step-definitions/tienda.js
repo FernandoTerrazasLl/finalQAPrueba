@@ -1,4 +1,4 @@
-const { Given: Dado, When: Cuando, Then: Entonces } = require('@wdio/cucumber-framework');
+const { Given, When, Then } = require('@wdio/cucumber-framework');
 const assert = require('node:assert/strict');
 const acceso = require('../../pageobjects/accesoPage');
 const registro = require('../../pageobjects/registroPage');
@@ -6,13 +6,13 @@ const catalogo = require('../../pageobjects/catalogoPage');
 const pedido = require('../../pageobjects/pedidoPage');
 const { capture: captura } = require('../../support/evidence');
 
-Dado('que abro la pantalla de acceso', async () => {
+Given('que abro la pantalla de acceso', async () => {
   await captura('Antes · pantalla inicial de Tienda QA');
   await acceso.ingresar.waitForDisplayed();
   await captura('Después · pantalla de acceso con botón Ingresar');
 });
 
-Cuando('ingreso con el alias {string} y la contraseña {string}', async (alias, clave) => {
+When('ingreso con el alias {string} y la contraseña {string}', async (alias, clave) => {
   await acceso.completarCredenciales(alias, clave);
   await captura(`Antes · botón Ingresar con el alias ${alias} escrito`);
   await acceso.ingresar.click();
@@ -20,20 +20,20 @@ Cuando('ingreso con el alias {string} y la contraseña {string}', async (alias, 
   await captura('Después · catálogo abierto tras iniciar sesión');
 });
 
-Entonces('veo el catálogo de Tienda QA', async () => {
+Then('veo el catálogo de Tienda QA', async () => {
   await captura('Antes · catálogo que se va a comprobar');
   await catalogo.buscar.waitForDisplayed();
   await captura('Después · catálogo comprobado con el buscador de productos');
 });
 
-Cuando('abro el formulario de registro', async () => {
+When('abro el formulario de registro', async () => {
   await captura('Antes · enlace Crear una cuenta en la pantalla de acceso');
   await acceso.nuevaCuenta.click();
   await registro.esperarPantalla('Registro');
   await captura('Después · formulario de registro abierto');
 });
 
-Cuando('registro a {string} con el alias base {string}, el dominio {string}, la contraseña {string} y el tipo {string}',
+When('registro a {string} con el alias base {string}, el dominio {string}, la contraseña {string} y el tipo {string}',
   async function (nombre, alias, dominio, clave, tipo) {
     this.aliasNuevo = await registro.completarRegistro(nombre, alias, dominio, clave, tipo);
     await registro.acercar(registro.crear);
@@ -44,7 +44,7 @@ Cuando('registro a {string} con el alias base {string}, el dominio {string}, la 
     await captura('Después · pantalla de acceso al finalizar el registro');
   });
 
-Cuando('ingreso con la cuenta recién registrada', async function () {
+When('ingreso con la cuenta recién registrada', async function () {
     await acceso.completarCredenciales(this.aliasNuevo, this.claveNueva);
     await captura(`Antes · botón Ingresar con el alias nuevo ${this.aliasNuevo}`);
     await acceso.ingresar.click();
@@ -52,7 +52,7 @@ Cuando('ingreso con la cuenta recién registrada', async function () {
     await captura('Después · catálogo abierto con la cuenta recién registrada');
   });
 
-Cuando('abro la ficha del producto {string}', async function (codigo) {
+When('abro la ficha del producto {string}', async function (codigo) {
   const producto = await catalogo.buscarProducto(codigo);
   await captura(`Antes · resultado de búsqueda del producto ${codigo} en el catálogo`);
   await producto.click();
@@ -62,7 +62,7 @@ Cuando('abro la ficha del producto {string}', async function (codigo) {
   await captura(`Después · ficha del producto ${codigo}`);
 });
 
-Cuando('agrego el producto al carrito con cantidad {int}', async function (cantidad) {
+When('agrego el producto al carrito con cantidad {int}', async function (cantidad) {
   await catalogo.seleccionarCantidad(cantidad);
   await captura(`Antes · ficha con cantidad ${cantidad} y el botón Agregar al carrito`);
   await catalogo.agregar.click();
@@ -71,7 +71,7 @@ Cuando('agrego el producto al carrito con cantidad {int}', async function (canti
   await captura(`Después · ficha con cantidad ${cantidad} en el carrito`);
 });
 
-Cuando('abro el carrito de compra', async function () {
+When('abro el carrito de compra', async function () {
   await captura('Antes · ficha del producto con el botón Ir al carrito');
   await catalogo.irAlCarrito.click();
   await pedido.esperarPantalla('Mi carrito');
@@ -81,7 +81,7 @@ Cuando('abro el carrito de compra', async function () {
   await captura(`Después · carrito con ${this.codigo} y la cantidad seleccionada`);
 });
 
-Cuando('continúo para finalizar la compra', async () => {
+When('continúo para finalizar la compra', async () => {
   await pedido.acercar(pedido.continuar);
   await captura('Antes · carrito con Continuar con el pedido visible');
   await pedido.continuar.click();
@@ -89,13 +89,13 @@ Cuando('continúo para finalizar la compra', async () => {
   await captura('Después · pantalla Finalizar compra con los datos de entrega');
 });
 
-Cuando('indico la dirección {string}, la zona {string} y la franja {string}', async (direccion, zona, franja) => {
+When('indico la dirección {string}, la zona {string} y la franja {string}', async (direccion, zona, franja) => {
   await captura('Antes · formulario de entrega por completar');
   await pedido.completarEntrega(direccion, zona, franja);
   await captura('Después · formulario con dirección, zona y franja de entrega');
 });
 
-Cuando('elijo una fecha de entrega a {int} días', async function (dias) {
+When('elijo una fecha de entrega a {int} días', async function (dias) {
   this.fecha = await pedido.calcularFecha(dias);
   const dia = await pedido.abrirSelectorDeFecha(this.fecha);
   await captura(`Antes · calendario abierto para elegir el ${this.fecha.visible}`);
@@ -104,7 +104,7 @@ Cuando('elijo una fecha de entrega a {int} días', async function (dias) {
   await captura(`Después · formulario con fecha de entrega ${this.fecha.visible}`);
 });
 
-Cuando('confirmo el pedido', async function () {
+When('confirmo el pedido', async function () {
   await pedido.acercar(pedido.confirmar);
   await captura('Antes · resumen con el botón Confirmar pedido');
   await pedido.confirmar.click();
@@ -112,7 +112,7 @@ Cuando('confirmo el pedido', async function () {
   await captura(`Después · mensaje de confirmación del pedido ${this.pedido}`);
 });
 
-Entonces('veo el pedido confirmado con la fecha de entrega seleccionada', async function () {
+Then('veo el pedido confirmado con la fecha de entrega seleccionada', async function () {
   await captura('Antes · confirmación del pedido que se va a comprobar');
   await pedido.comprobarEntrega(this.pedido, this.fecha);
   await captura(`Después · pedido confirmado con entrega el ${this.fecha.visible}`);
