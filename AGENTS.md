@@ -1,7 +1,8 @@
-# QA II móvil
+# QA II · Examen móvil
 
-- Conserva exactamente los tres escenarios `@inciso1`, `@inciso2` y `@inciso3`. Edita horas, texto de etiquetas, días, ciudades y duración en los archivos `.feature`.
-- Inspecciona el control que recibe el toque o expone el estado. Prioriza `resource-id` y descripciones de accesibilidad estables. Si hay varias alarmas, ubica la tarjeta `alarm_card_layout` por el contenido de `digital_clock` y busca sus controles dentro de esa tarjeta. Lee `checked` en `onoff` y el texto de etiqueta en `edit_label`.
-- Usa verificaciones con nombres claros y conversiones numéricas explícitas. Para el contador separa los campos por dos puntos y calcula el total en segundos. Mantén los selectores en los Page Objects.
-- Adjunta manualmente dos PNG a cada paso en Allure, uno antes y otro después de la acción, navegación o comprobación. En una comprobación visual, ambos pueden mostrar el mismo estado. Desactiva el adjunto automático de capturas con `disableWebdriverScreenshotsReporting: true`. Usa un fotograma de la misma sesión si el enunciado pide el instante exacto de un gesto. Omite los adjuntos JSON de interacción.
-- Ejecuta primero los tres incisos con `wdio.local.conf.js` en un emulador dedicado. Consulta la captura y el XML de Appium si falla un selector. Después de un resultado local satisfactorio, confirma el mismo código en una sola corrida de BrowserStack y revisa JUnit y Allure desde Jenkins. Los comandos de ambos entornos están en el README.
+- Conserva los tres escenarios `@inciso1`, `@inciso2` y `@inciso3` de Tienda QA. El inciso 4 es el pipeline de Jenkins con BrowserStack. Habilita la revisión por inciso mediante tags de Cucumber.
+- Usa JavaScript, WDIO, Appium, POM, Cucumber y Allure. Escribe los pasos en español. Deja los datos y los días de entrega en Examples para poder cambiar un valor en el feature. Cuenta desde hoy en Bolivia y usa el lunes siguiente si la fecha de entrega cae en domingo.
+- Inspecciona los atributos Android para identificar el control real. Coloca los IDs y Accessibility IDs comprobados en los Page Objects. Prioriza selectores legibles y usa nombres que expliquen cada operación.
+- Adjunta dos PNG por paso con Allure, antes y después. Toma la primera justo antes de la acción principal y la segunda cuando su resultado sea visible. Para una comprobación sin cambios de interfaz, las dos imágenes pueden mostrar el mismo estado. Desactiva el adjunto automático con `disableWebdriverScreenshotsReporting: true`. Usa títulos descriptivos en español.
+- Antes de entregar, comprueba el número de PNG de cada paso. Abre cada imagen y coteja su contenido con su título, el paso y el momento de la acción. Revisa también que los reportes publicados en Jenkins correspondan al commit del examen.
+- Valida en el emulador con `wdio.local.conf.js` antes de consumir BrowserStack. Usa `wdio.conf.js` en Jenkins. Consulta Allure para las evidencias y Blue Ocean para las etapas.

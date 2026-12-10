@@ -6,8 +6,8 @@ pipeline {
         timeout(time: 20, unit: 'MINUTES')
     }
     parameters {
-        string(name: 'BROWSERSTACK_APP_ID', defaultValue: 'bs://c2c8343aa8adeb884b18c252a6f9a600b8986d37',
-               description: 'App ID del APK de Clock ya subido')
+        string(name: 'BROWSERSTACK_APP_ID', defaultValue: 'bs://05e741813261069821afa5591b6eaea9a43ed24c',
+               description: 'App ID del APK de Tienda QA ya subido')
         choice(name: 'INCISO', choices: ['todos', 'inciso1', 'inciso2', 'inciso3'],
                description: 'Inciso que se ejecutará en BrowserStack')
     }
@@ -27,7 +27,7 @@ pipeline {
                 sh 'npm ci'
             }
         }
-        stage('Appium en BrowserStack') {
+        stage('Inciso 4 - Appium en BrowserStack') {
             steps {
                 withEnv(["BROWSERSTACK_APP_ID=${params.BROWSERSTACK_APP_ID}", "QA2_INCISO=${params.INCISO}"]) {
                     withCredentials([usernamePassword(credentialsId: 'browserstack-account',

@@ -24,9 +24,9 @@ exports.config = {
     'bstack:options': {
       deviceName: 'Google Pixel 9',
       osVersion: '17.0',
-      projectName: 'QA II - finalQAPrueba',
-      buildName: `Clock finalQA #${process.env.BUILD_NUMBER || 'local'}`,
-      sessionName: 'Incisos de Google Clock',
+      projectName: 'QA II - Tienda QA',
+      buildName: `Tienda QA examen #${process.env.BUILD_NUMBER || 'local'}`,
+      sessionName: 'Incisos de Tienda QA',
       local: false,
       debug: true,
       video: true

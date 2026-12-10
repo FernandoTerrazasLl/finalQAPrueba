@@ -1,55 +1,36 @@
-# QA II · Google Clock
+# QA II · Examen móvil de Tienda QA
 
-Tres escenarios de Appium con WebdriverIO, Cucumber y BrowserStack.
+Tres escenarios con JavaScript, WebdriverIO, Appium UiAutomator2, Cucumber, Page Object Model y Allure. Jenkins obtiene el Jenkinsfile de GitHub y ejecuta el inciso seleccionado en BrowserStack.
 
-| Inciso | Escenario |
-|---|---|
-| `@inciso1` | Crear, etiquetar, repetir, validar y eliminar una alarma |
-| `@inciso2` | Buscar, agregar, validar y eliminar una ciudad |
-| `@inciso3` | Iniciar, sumar un minuto, pausar, validar y eliminar un temporizador |
+| Tag | Flujo |
+| --- | --- |
+| `@inciso1` | Inicio de sesión y comprobación del catálogo |
+| `@inciso2` | Inicio de sesión, ficha, carrito y confirmación con entrega a 5 días |
+| `@inciso3` | Registro de cliente, inicio de sesión con la cuenta nueva, ficha, carrito y confirmación con entrega a 3 días |
 
-Los datos se cambian en los archivos `.feature`.
+## Cambiar un dato durante la revisión
 
-## Ejecución
+Edita la fila de `Examples` en el feature del inciso y vuelve a ejecutarlo. Los días, la cantidad, el código de producto, los datos de acceso y los de entrega se leen del feature. El alias de registro añade un sufijo único para que el mismo ejemplo se pueda repetir.
 
-Define en tu entorno `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` y `BROWSERSTACK_APP_ID`. El último valor tiene formato `bs://...` y apunta al APK ya cargado.
+La fecha se calcula desde hoy en Bolivia. Si la fecha calculada cae en domingo, el escenario usa el lunes siguiente. El selector de la app informa el rango y las fechas habilitadas. En la corrida del 10 de diciembre de 2026 las fechas esperadas son 15/12/2026 y 14/12/2026.
+
+Los Page Objects guardan los localizadores y las operaciones de cada pantalla. Los pasos en español coordinan el flujo. Cada paso tiene dos PNG de Allure. Se valida visualmente cada título contra su captura y se comprueba que cada paso contenga las dos imágenes.
+
+## Ejecutar en el emulador
+
+Con Android 15 o superior, UiAutomator2 instalado y el APK de la tienda en Desktop:
 
 ```sh
 npm ci
-npm run clean:allure && npx wdio run wdio.conf.js --cucumberOpts.tagExpression="@inciso1"
+adb devices
+export APPIUM_UDID=emulator-5554
+export APPIUM_APP_PATH="$HOME/Desktop/tienda-qa-5.apk"
+npm run clean:allure && npx wdio run wdio.local.conf.js --cucumberOpts.tagExpression="@inciso1"
 npx allure serve allure-results
 ```
 
-Usa `@inciso2` o `@inciso3` para otro inciso. Para los tres, ejecuta `npm run clean:allure && npx wdio run wdio.conf.js`. Allure muestra dos PNG por paso, uno antes y otro después de la acción, navegación o comprobación. Para revisar el instante de un toque o gesto transitorio, consulta el video de esa misma sesión en BrowserStack.
+Cambia `@inciso1` por `@inciso2` o `@inciso3` para probar individualmente. Para los tres, ejecuta sin `--cucumberOpts.tagExpression`. Cada escenario reinicia los datos de Tienda QA en el emulador dedicado para comenzar con una cuenta y un carrito en el estado esperado.
 
-## Validación local antes de BrowserStack
+## Ejecutar el inciso 4
 
-Usa un emulador dedicado para las pruebas. La suite reinicia los datos de Google Clock al inicio de cada escenario. Mantén una sesión de Inspector aparte o ciérrala antes de compartir el mismo emulador.
-
-```sh
-adb devices -l
-export APPIUM_UDID=emulator-5580
-npm run clean:allure && npx wdio run wdio.local.conf.js
-npx allure serve allure-results
-```
-
-Si el emulador todavía no tiene Google Clock, define `APPIUM_APP_PATH` con la ruta de tu APK antes de ejecutar. El runner local inicia Appium en el puerto 4725. Puedes cambiarlo con `APPIUM_PORT`. Comprueba los tres resultados en Allure antes de enviar una corrida a BrowserStack.
-
-## Selectores y datos del escenario
-
-En Appium Inspector, identifica el control en la pantalla exacta donde se usa. Para una alarma, localiza la tarjeta `alarm_card_layout` por la hora en su hijo `digital_clock`. Lee `edit_label`, `onoff` y `repeat_summary` dentro de esa tarjeta. El interruptor `onoff` expone `checked`. Usa la descripción de accesibilidad de cada día para seleccionar los días que vienen del `.feature`.
-
-Para el temporizador, lee `timer_text`. Clock puede mostrar `20`, `1:05` o `1:00:05`. Divide el texto por `:`, valida sus partes y convierte el valor a segundos de izquierda a derecha. Conserva la duración en el `.feature`.
-
-## Jenkins
-
-Crea un job Pipeline con **Pipeline script from SCM**, Git, rama `*/main` y ruta `Jenkinsfile`. Asocia la credencial `browserstack-account` y lanza **Build with Parameters**, con el ID del APK y `todos` o el inciso que corresponda. El pipeline obtiene el commit remoto y publica JUnit, Allure y los artefactos de esa corrida. Revisa las etapas y sus logs en **Open Blue Ocean**.
-
-# Validacion browser stack
-`
-source ../.env.browserstack.local
-export BROWSERSTACK_APP_ID='bs://c2c8343aa8adeb884b18c252a6f9a600b8986d37'
-
-
-npm run clean:allure && npx wdio run wdio.conf.js --cucumberOpts.tagExpression="@inciso1"
-`
+Abre el job `QA2_Examen_Tienda` en Jenkins y selecciona **Build with Parameters**. Elige `todos`, `inciso1`, `inciso2` o `inciso3` en **INCISO** y deja el App ID de Tienda QA en **BROWSERSTACK_APP_ID**. El job carga el Jenkinsfile de la rama `examen-movil` y usa la credencial de Jenkins `browserstack-account`. Abre **Open Blue Ocean** para ver las etapas y **Allure Report** para revisar cada escenario y sus capturas.

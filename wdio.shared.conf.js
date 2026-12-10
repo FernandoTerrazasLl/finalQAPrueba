@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const appId = 'com.google.android.deskclock';
+const appId = 'test.tiendaqa.mobile';
 
 exports.config = {
   runner: 'local',

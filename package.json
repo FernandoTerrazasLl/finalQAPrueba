@@ -1,7 +1,7 @@
 {
   "name": "finalqa",
   "version": "1.0.0",
-  "description": "QA II: tres incisos de Google Clock con Appium y BrowserStack",
+  "description": "QA II: examen móvil de Tienda QA con Appium y BrowserStack",
   "scripts": {
     "test": "wdio run wdio.conf.js",
     "wdio": "wdio run ./wdio.conf.js",
